@@ -40,6 +40,19 @@ identifier exists for these licences.
    already worked this way. Story titles use this to keep saves outside
    the install folder, which av replaces on updates.
 
+3. **Windows** (since v2.0-av.2, x64 and ARM64): applied by the build
+   script on Windows only, from `asciiverse/frobtads-windows.patch`, so
+   the Unix builds and this checkout are unchanged. No `S_IFLNK` checks
+   where Windows has no symbolic links; `osifcnet.h` takes its thread and
+   event classes from `asciiverse/frobtads-osnetwin.h` (copied in as
+   `tads3/unix/osnetfrobwin.h`: a one-thread counter, a mutex that does
+   nothing and an event, enough for the VM without TADS networking, which
+   the header refuses); the time zone code uses `_timezone` and `_tzname`;
+   two debug casts go through `intptr_t` (Windows' `long` is 32 bits);
+   `osportable.cc` uses `_mkdir`, `stat`, and file attributes from the
+   mode bits; and `os_gen_temp_filename`, `os_mkdir` and `os_rmdir` are
+   left to `osnoui.c`, which has them on Windows.
+
 ## Build
 
 - No TADS networking (`ENABLE_TADSNET=OFF`), so no libcurl. That loses
@@ -48,6 +61,10 @@ identifier exists for these licences.
   not run in a terminal interpreter anyway. Console games, I Am Prey
   among them, import no `tads-net` functions.
 - No compilers (`tadsc`, `t3make`): only the interpreter, `frob`.
+- Windows: in MSYS2 (UCRT64 gcc for x64, CLANGARM64 clang for ARM64)
+  with Ninja, against PDCurses 3.9 (`PDC_WIDE PDC_FORCE_UTF8`,
+  `asciiverse/win-pdcurses.sh`), linked statically, with
+  `asciiverse/win-compat.h` (the POSIX calls MinGW lacks) included first.
 - Charsets: frob defaults to `us-ascii` output; the VM's built-in ASCII
   map turns curly quotes, dashes and accented letters into plain
   equivalents, so no charmap files (`cmaplib.t3r`) are shipped. Non-ASCII
@@ -70,8 +87,6 @@ identifier exists for these licences.
 
 ## Not built
 
-- Windows: frob's curses interface uses Unix terminal calls (termios,
-  signals).
 - frobd (the debugger build), tadsc and t3make.
 
 ## Ours

@@ -90,8 +90,9 @@ else
   lipo -archs "$obj/frob" | grep -qx "$CC_ARCH" \
     || { echo "frob is not built for $CC_ARCH" >&2; exit 1; }
 fi
-strip "$obj/frob"
-cp "$obj/frob" build/frob
+f=frob; [ -f "$obj/frob.exe" ] && f=frob.exe
+strip "$obj/$f"
+cp "$obj/$f" build/$f
 cp "$src/doc/COPYING" build/COPYING
 cp "$src/tads2/LICENSE.TXT" build/LICENSE.TADS2
 cp "$src/tads3/LICENSE.TXT" build/LICENSE.TADS3
