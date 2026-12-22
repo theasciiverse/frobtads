@@ -61,7 +61,9 @@ identifier exists for these licences.
   not run in a terminal interpreter anyway. Console games, I Am Prey
   among them, import no `tads-net` functions.
 - No compilers (`tadsc`, `t3make`): only the interpreter, `frob`.
-- Windows: in MSYS2 (UCRT64 gcc for x64, CLANGARM64 clang for ARM64)
+- Windows: in MSYS2 with clang (UCRT64 for x64, CLANGARM64 for ARM64;
+  frob built by UCRT64's gcc crashed starting I Am Prey, an access
+  violation, while the clang build ran it)
   with Ninja, against PDCurses 3.9 (`PDC_WIDE PDC_FORCE_UTF8`,
   `asciiverse/win-pdcurses.sh`), linked statically, with
   `asciiverse/win-compat.h` (the POSIX calls MinGW lacks) included first.
