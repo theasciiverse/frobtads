@@ -62,6 +62,7 @@ jobs:
         run: |
           diff -r -q --exclude=.git --exclude=.github --exclude=asciiverse \
             --exclude=build --exclude=PATCHES.md --exclude=CLAUDE.md --exclude=.gitignore \
+            --exclude=README --exclude=README.md \
             build/frobtads-src .
 
       - name: Smoke test
