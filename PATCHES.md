@@ -40,7 +40,23 @@ identifier exists for these licences.
    already worked this way. Story titles use this to keep saves outside
    the install folder, which av replaces on updates.
 
-3. **Windows** (since v2.0-av.2, x64 and ARM64): applied by the build
+3. **Case-insensitive compares that read past their buffers**
+   (`src/missing.cc`, since v2.0-av.4): the fallback `stricmp()` copied
+   both strings, lowercased, into buffers of `strlen()` bytes, with no room
+   for the terminating `'\0'` and filled only up to the shorter string,
+   then compared them with `strcmp()`, which read uninitialised heap past
+   their ends (`strnicmp()` the same with `n` bytes). The fallbacks are
+   compiled where the C library has neither `stricmp()` nor `strcasecmp()`,
+   as on Windows x64 with clang and UCRT: there `"us-ascii"` came out
+   unequal to `"us-ascii"` whenever the heap held different bytes after the
+   two copies, so TADS 3 loaded no character map at all, not even its
+   built-in ASCII one, and crashed with an access violation printing its
+   "no mapping file" warning (`vm_init_base`, `tads3/vminit.cpp`;
+   `CVmFormatter::buffer_char` on a null `G_cmap_to_ui`). Every TADS 3 game
+   failed at once; under a debugger Windows' debug heap filled both
+   buffers alike and it ran. Both now compare in place, character by
+   character.
+4. **Windows** (since v2.0-av.2, x64 and ARM64): applied by the build
    script on Windows only, from `asciiverse/frobtads-windows.patch`, so
    the Unix builds and this checkout are unchanged. No `S_IFLNK` checks
    where Windows has no symbolic links; `osifcnet.h` takes its thread and
